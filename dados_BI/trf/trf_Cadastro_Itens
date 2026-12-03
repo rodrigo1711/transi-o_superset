@@ -1,0 +1,26 @@
+SELECT
+    i.`it-codigo`,
+    i.`desc-item`,
+    i.`un`,
+    i.`fm-cod-com`,
+    f.`descricao-fm`,
+    REPLACE(i.`it-codigo`, '.', '')                AS `it-codigo - sem ponto`,
+    CONCAT_WS(' - ', i.`it-codigo`, i.`desc-item`) AS `it-desc`
+FROM (
+    SELECT
+        TRIM(`it-codigo`)  AS `it-codigo`,
+        TRIM(`desc-item`)  AS `desc-item`,
+        UPPER(TRIM(`un`))  AS `un`,
+        TRIM(`fm-cod-com`) AS `fm-cod-com`
+    FROM `Item`
+    WHERE `it-codigo` IS NOT NULL
+      AND TRIM(`it-codigo`) NOT IN ('', '.', '..', '...')
+) i
+LEFT JOIN (
+    SELECT
+        TRIM(`fm-cod-com`)                       AS `fm-cod-com`,
+        MIN(TRIM(REPLACE(`descricao`, '.', ''))) AS `descricao-fm`
+    FROM `fam-comerc`
+    GROUP BY TRIM(`fm-cod-com`)
+) f
+    ON f.`fm-cod-com` = i.`fm-cod-com`;
